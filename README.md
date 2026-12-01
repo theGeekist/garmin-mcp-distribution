@@ -1,8 +1,12 @@
-<a href="https://garmin.geekist.co/"><img src="assets/garmin-mcp-product-logo.png" alt="Garmin runner with connected data nodes" width="96"></a>
-
 # Garmin by geekist.co
 
-[![Garmin by geekist.co MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.theGeekist/garmin-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.theGeekist/garmin-mcp)
+<p align="center">
+  <a href="https://garmin.geekist.co/"><img src="assets/banner.png" alt="Garmin by geekist.co — Talk to your Garmin data. Explore activities, compare running trends and plan workouts with AI." width="100%" /></a>
+</p>
+
+<p align="center">
+  <a href="https://glama.ai/mcp/connectors/io.github.theGeekist/garmin-mcp"><img src="https://glama.ai/mcp/connectors/io.github.theGeekist/garmin-mcp/badges/score.svg" alt="Garmin by geekist.co MCP connector – tool definition quality and endpoint health on Glama" /></a>
+</p>
 
 Ask your AI assistant about your Garmin Connect data. Review an activity and its laps, compare your running trends, or plan your next workout. Garmin by geekist.co is free to use.
 
