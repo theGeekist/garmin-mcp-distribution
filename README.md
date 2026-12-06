@@ -32,11 +32,13 @@ Choose a local package if you want the connection and the bundled [Garmin review
 | Client | Package |
 | --- | --- |
 | Codex | [Local marketplace ZIP](dist/archives/garmin-mcp-0.3.14-codex-marketplace.zip) |
-| Claude Code | [Local marketplace ZIP](dist/archives/garmin-mcp-0.3.14-claude-code.zip) |
-| Claude | [Standalone plugin ZIP](dist/archives/garmin-mcp-0.3.14-claude-plugin.zip) |
+| Claude (web, Desktop, Cowork) | [Upload-ready plugin ZIP](dist/archives/garmin-mcp-0.3.14-claude-plugin.zip) |
+| Claude Code (local marketplace) | [Marketplace ZIP — CLI only](dist/archives/garmin-mcp-0.3.14-claude-code.zip) |
 | Antigravity | [Plugin ZIP](dist/archives/garmin-mcp-0.3.14-antigravity.zip) |
 | Gemini CLI | [Extension ZIP](dist/archives/garmin-mcp-0.3.14-gemini-cli.zip) |
 | OpenAI plugin hosts | [Portable plugin ZIP](dist/archives/garmin-mcp-0.3.14-openai.zip) |
+
+**Using Claude’s Upload a plugin screen?** Select `-claude-plugin.zip` without extracting it. The `-claude-code.zip` archive is a marketplace for local CLI installation, not an uploadable plugin. The standalone plugin also works in Claude Code via account sync where supported. See the [Claude setup guide](docs/clients/README.md#claude-plugin).
 
 This repository contains client packages for Geekist’s hosted service. See the [package licence](LICENSE) and [SHA-256 checksums](dist/archives/SHA256SUMS).
 

@@ -33,7 +33,9 @@ Complete authentication if prompted. Start a new chat and ask Codex to show your
 
 ## Claude plugin
 
-If your Claude account allows plugin uploads, go to **Customize → Plugins → Add → Upload plugin** and select the [Claude plugin ZIP](../../dist/archives/garmin-mcp-0.3.14-claude-plugin.zip). Open the plugin’s **Connectors** tab and connect Garmin. [Claude plugin upload documentation](https://claude.com/docs/plugins/build#test-your-plugin)
+If your Claude account allows plugin uploads, go to **Customize → Plugins → Add → Upload plugin** and select the [Claude plugin ZIP](../../dist/archives/garmin-mcp-0.3.14-claude-plugin.zip). Upload the ZIP as-is; it contains `.claude-plugin/plugin.json` at its root. **Do not select the `-claude-code.zip` marketplace archive**: its plugin is nested under `plugins/garmin-mcp/`, so Claude’s upload validator rejects it. Open the plugin’s **Connectors** tab and connect Garmin. [Claude plugin structure and upload documentation](https://claude.com/docs/plugins/build#test-your-plugin)
+
+Plugins installed in Claude can also sync to Claude Code when signed in with the same Claude account on a supported version. Use the local marketplace instructions below if you prefer a CLI-only installation.
 
 ## Claude Code
 

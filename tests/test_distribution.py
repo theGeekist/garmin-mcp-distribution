@@ -99,10 +99,18 @@ class Packages(unittest.TestCase):
                         self.assertNotIn("REVIEW.md", members)
                         self.assertFalse(any(path.startswith((".agents/", ".app.json")) for path in members))
                     elif "claude-code" in name:
-                        self.assertIn(".claude-plugin/marketplace.json", members)
+                        marketplace = json.loads(archive.read(".claude-plugin/marketplace.json"))
+                        entry, = marketplace["plugins"]
+                        plugin_root = PurePosixPath(entry["source"])
+                        self.assertIn(str(plugin_root / ".claude-plugin/plugin.json"), members)
+                        self.assertNotIn(".claude-plugin/plugin.json", members)
                     elif "claude-plugin" in name:
                         self.assertIn(".claude-plugin/plugin.json", members)
                         self.assertNotIn(".claude-plugin/marketplace.json", members)
+                        self.assertFalse(any(path.startswith("plugins/") for path in members))
+                        self.assertIn("skills/garmin-review/SKILL.md", members)
+                        if self.catalog["release"]["productionMcp"]:
+                            self.assertIn(".mcp.json", members)
                     else:
                         self.assertIn(".agents/plugins/marketplace.json", members)
                     skill, = (path for path in members if path.endswith("/SKILL.md"))
