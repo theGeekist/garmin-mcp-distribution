@@ -111,7 +111,7 @@ class Client:
 
     def request(self, path, *, data=None, form=None, headers=None):
         check(path.startswith('/') and not path.startswith('//'), 'Unexpected request origin')
-        h = {'User-Agent': UA, 'Accept-Language': 'en', **(headers or {})}
+        h = {'User-Agent': UA, 'Accept-Language': 'en', 'X-Geekist-Test-Run':self.recorder.run_id, **(headers or {})}
         body = None
         if form is not None:
             body = urllib.parse.urlencode(form).encode()
@@ -120,11 +120,14 @@ class Client:
             body = json.dumps(data).encode()
             h['Content-Type'] = 'application/json'
         req = urllib.request.Request(ORIGIN + path, data=body, headers=h)
+        started=dt.datetime.now(dt.timezone.utc).isoformat()
         try:
             response = self.http.open(req, timeout=45)
         except urllib.error.HTTPError as response:
+            self.receipt=self.recorder.receipt(req.get_method(),path,response.code,response.headers,started)
             return response.code, response.headers, response.read(32 * 1024 * 1024)
         with response:
+            self.receipt=self.recorder.receipt(req.get_method(),path,response.status,response.headers,started)
             return response.status, response.headers, response.read(32 * 1024 * 1024)
 
     def login(self, email, password):
@@ -188,7 +191,7 @@ class Client:
         if self.session:
             headers['Mcp-Session-Id'] = self.session
         status, response_headers, raw = self.request('/mcp', data=payload, headers=headers)
-        self.last_wire={'httpStatus':status,'contentType':response_headers.get('Content-Type','').split(';')[0],'sessionHeaderPresent':bool(response_headers.get('Mcp-Session-Id'))}
+        self.last_wire={**getattr(self,'receipt',{}),'httpStatus':status,'contentType':response_headers.get('Content-Type','').split(';')[0],'sessionHeaderPresent':bool(response_headers.get('Mcp-Session-Id'))}
         if method=='tools/call' and status!=200:
             self.recorder.record(params['name'],params.get('arguments',{}),{'isError':True},wire=self.last_wire)
         check(status in ((200, 202, 204) if notification else (200,)), f'{method} HTTP {status}')
@@ -275,8 +278,8 @@ class Client:
             raise
 
 
-def discovery_only():
-    c = Client()
+def discovery_only(c=None):
+    c = c or Client()
     status, _, body = c.request('/.well-known/oauth-protected-resource/mcp')
     check(status == 200 and json.loads(body)['resource'] == RESOURCE, 'Protected resource discovery')
     status, _, body = c.request('/.well-known/oauth-authorization-server')
@@ -496,7 +499,7 @@ def main():
         if status==200:
             revision=json.loads(body).get('revision')
             if isinstance(revision,str) and re.fullmatch(r'[a-f0-9]{7,64}',revision):recorder.revision=revision
-        discovery_only()
+        discovery_only(c)
         if args.discovery_only:
             return 0
         recorder.authentication='attempted';recorder.flush()

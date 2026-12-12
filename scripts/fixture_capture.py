@@ -8,6 +8,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+import uuid
 from pathlib import Path
 
 SAFE_KEY = re.compile(r'^[A-Za-z_$][A-Za-z0-9_$.-]{0,95}$')
@@ -55,6 +56,20 @@ class Recorder:
         self.revision=None
         self.scope='unassigned'
         self.authentication='not_started'
+        self.run_id=str(uuid.uuid4())
+        self.receipts=[]
+
+    def receipt(self, method, path, status, headers, started):
+        # IDs are opaque lookups, not credentials. Never retain URL queries,
+        # request bodies, cookies, bearer tokens or arbitrary headers.
+        ray=headers.get('CF-Ray','')
+        request_id=headers.get('X-Geekist-Request-Id','')
+        row={'runId':self.run_id,'startedAt':started,'completedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'method':method,'path':path.split('?',1)[0],'httpStatus':status}
+        if re.fullmatch(r'[0-9a-fA-F]{16,32}(?:-[A-Z]{3})?',ray):row['cfRay']=ray
+        if re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',request_id):row['requestId']=request_id
+        self.receipts.append(row)
+        self.flush()
+        return row
 
     def record(self,name,args,result,*,wire=None):
         if self.path is None:return
@@ -80,5 +95,5 @@ class Recorder:
         if self.path is None:return
         self.path.parent.mkdir(parents=True,exist_ok=True)
         temp=self.path.with_suffix('.tmp')
-        temp.write_text(json.dumps({'format':'mcp-redacted-wire-fixtures-v1','observedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'revision':self.revision,'authentication':self.authentication,'provenance':'live demo MCP; scalar values redacted; bounded representative JSON variants','cases':list(self.cases.values())},indent=2,sort_keys=True)+'\n')
+        temp.write_text(json.dumps({'format':'mcp-redacted-wire-fixtures-v1','observedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'revision':self.revision,'authentication':self.authentication,'runId':self.run_id,'requestReceipts':self.receipts,'provenance':'live demo MCP; scalar values redacted; bounded representative JSON variants','cases':list(self.cases.values())},indent=2,sort_keys=True)+'\n')
         temp.replace(self.path)
