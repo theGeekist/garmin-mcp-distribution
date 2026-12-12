@@ -55,12 +55,11 @@
       }
     },
     "garmin_create_activity": {
-      "evidence": "reviewed_contract_not_live",
+      "evidence": "isolated_confirmed_response",
       "fields": {
         "activity": "object",
-        "activityId": "string",
         "ok": "boolean",
-        "status": "string"
+        "outcome": "string"
       }
     },
     "garmin_create_workout": {
