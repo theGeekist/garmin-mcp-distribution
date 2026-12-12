@@ -2,6 +2,10 @@
 
 Changes here describe the public client packages. Server changes are available only when deployed to the hosted service.
 
+## 0.4.1
+
+- Clarifies the write-permission request as a non-destructive authorisation workflow, separate from read-only status checks and Garmin record changes. Retains explicit consent and confirmation for every Garmin mutation. Includes release-contract and test-suite improvements.
+
 ## 0.4.0
 
 - Adds strength workout planning, exercise discovery, movement evidence and reconciliation, and a dedicated write-permission check. Improves Garmin response times, connection diagnostics and multilingual support. Saving still requires appropriate permissions and explicit confirmation.
