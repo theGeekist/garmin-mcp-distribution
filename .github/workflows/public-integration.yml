@@ -1,0 +1,65 @@
+name: Public MCP integration
+on:
+  pull_request:
+    paths:
+      - 'scripts/public_e2e.py'
+      - 'tests/fixtures/public-mcp-contract.json'
+      - '.github/workflows/public-integration.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Run authenticated integration using the dedicated review account
+        type: boolean
+        default: true
+      mutations:
+        description: Allow creation and cleanup of demo-account test records
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: public-mcp-integration-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-validation.txt
+      - run: python scripts/public_e2e.py --discovery-only
+  demo:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-validation.txt
+      - name: Exercise public tools on dedicated demo account
+        env:
+          GARMIN_E2E_EMAIL: ${{ secrets.GARMIN_E2E_EMAIL }}
+          GARMIN_E2E_PASSWORD: ${{ secrets.GARMIN_E2E_PASSWORD }}
+          RUN_MUTATIONS: ${{ inputs.mutations }}
+        run: |
+          args=()
+          if [ "$RUN_MUTATIONS" = true ]; then args+=(--mutations); fi
+          python scripts/public_e2e.py "${args[@]}" --report "$RUNNER_TEMP/public-e2e-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-e2e-structural-results
+          path: ${{ runner.temp }}/public-e2e-results.json
+          if-no-files-found: ignore
+          retention-days: 7

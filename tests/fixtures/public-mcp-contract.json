@@ -1,0 +1,476 @@
+{
+  "dedicatedRoutes": {
+    "/activity-service/activity/{activityId}": "garmin_get_activity_details",
+    "/activity-service/activity/{activityId}/workouts": "garmin_get_activity_workouts",
+    "/activitylist-service/activities/search/activities": "garmin_search_activities",
+    "/biometric-service/heartRateZones/v2": "garmin_get_heart_rate_zones",
+    "/fitnessage-service/fitnessage/v2/{calendarDate}": "garmin_get_fitness_age",
+    "/goal-service/goal/user/effective/weightgoal/{startDate}/{endDate}": "garmin_get_weight_goals",
+    "/hrv-service/hrv/daily/{fromDate}/{toDate}": "garmin_get_hrv_history",
+    "/hrv-service/hrv/{calendarDate}": "garmin_get_hrv_details",
+    "/nutrition-service/food/logs/{date}": "garmin_get_nutrition_log",
+    "/sleep-service/sleep/dailySleep": "garmin_get_sleep_details",
+    "/sleep-service/sleep/dailySleepSummariesByDate": "garmin_get_sleep_history",
+    "/userprofile-service/userprofile/settings": "garmin_get_profile_settings",
+    "/usersummary-service/stats/hydration/daily/{startDate}/{endDate}": "garmin_get_hydration_history",
+    "/usersummary-service/stats/steps/daily/{startDate}/{endDate}": "garmin_get_steps_history",
+    "/usersummary-service/stats/stress/daily/{startDate}/{endDate}": "garmin_get_stress_history",
+    "/usersummary-service/usersummary/daily": "garmin_get_wellness_summary",
+    "/usersummary-service/v2/dailysummaries": "garmin_get_wellness_history",
+    "/weight-service/weight/all/{startDate}/{endDate}": "garmin_get_weight_measurements",
+    "/weight-service/weight/range/{startDate}/{endDate}": "garmin_get_weight_history",
+    "/wellness-service/wellness/bodyBattery/reports/daily": "garmin_get_body_battery_history",
+    "/wellness-service/wellness/daily/spo2acclimation/{calendarDate}": "garmin_get_pulse_ox_acclimation",
+    "/wellness-service/wellness/dailyHeartRate": "garmin_get_daily_heart_rate",
+    "/wellnessactivity-service/activity/summary/range/{fromDate}/{untilDate}": "garmin_get_wellness_activity_history"
+  },
+  "observedDate": "2026-12-12",
+  "observedRevision": "bfabda4c48b73bc01e20999a15d9164090500f27",
+  "tools": {
+    "garmin_account_status": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "keyConnected": "boolean",
+        "ok": "boolean",
+        "readConnected": "boolean",
+        "readSource": "string",
+        "sessionConnected": "boolean",
+        "writeAccessReason": "string",
+        "writeAuthorized": "boolean",
+        "writeConnected": "boolean"
+      }
+    },
+    "garmin_acknowledge_announcement": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "status": "string"
+      }
+    },
+    "garmin_activity_types": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_create_activity": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "activity": "object",
+        "activityId": "string",
+        "ok": "boolean",
+        "status": "string"
+      }
+    },
+    "garmin_create_workout": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "status": "string",
+        "workout": "object",
+        "workoutId": "string"
+      }
+    },
+    "garmin_data_catalog": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "dedicatedTools": "object",
+        "endpoints": "object",
+        "historicalAccess": "string",
+        "scope": "string",
+        "source": "string"
+      }
+    },
+    "garmin_delete_activity": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "status": "string"
+      }
+    },
+    "garmin_delete_workout": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "status": "string"
+      }
+    },
+    "garmin_disconnect_account": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "readConnected": "boolean",
+        "writeConnected": "boolean"
+      }
+    },
+    "garmin_get_activity": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean",
+        "source": "string",
+        "units": "object"
+      }
+    },
+    "garmin_get_activity_details": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_activity_effort": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "activityId": "string",
+        "directWorkoutFeel": "null",
+        "directWorkoutRpe": "null",
+        "feel": "null",
+        "ok": "boolean",
+        "perceivedEffort": "null"
+      }
+    },
+    "garmin_get_activity_exercise_sets": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_activity_fit_file": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "string",
+        "encoding": "string",
+        "format": "string",
+        "nextOffset": "number",
+        "offset": "number",
+        "ok": "boolean",
+        "sha256": "string",
+        "source": "string",
+        "totalBytes": "number"
+      }
+    },
+    "garmin_get_activity_laps": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "activity": "object",
+        "devices": "array",
+        "laps": "array",
+        "ok": "boolean",
+        "source": "string"
+      }
+    },
+    "garmin_get_activity_samples": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "activity": "object",
+        "nextOffset": "null",
+        "offset": "number",
+        "ok": "boolean",
+        "records": "array",
+        "source": "string",
+        "total": "number"
+      }
+    },
+    "garmin_get_activity_workouts": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_body_battery_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_daily_health": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "calendarDate": "string",
+        "data": "object",
+        "metric": "string",
+        "ok": "boolean",
+        "source": "string"
+      }
+    },
+    "garmin_get_daily_heart_rate": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_daily_summaries": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean",
+        "source": "string"
+      }
+    },
+    "garmin_get_fitness_age": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_heart_rate_zones": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_hrv_details": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_hrv_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_hydration_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_nutrition_log": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_personal_records": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "ok": "boolean",
+        "records": "array"
+      }
+    },
+    "garmin_get_profile_settings": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_pulse_ox_acclimation": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_running_trends": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "complete": "boolean",
+        "days": "number",
+        "endDate": "string",
+        "excludedCount": "number",
+        "ok": "boolean",
+        "startDate": "string",
+        "weeks": "array"
+      }
+    },
+    "garmin_get_sleep_details": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_sleep_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_steps_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_stress_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_weight_goals": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_weight_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_weight_measurements": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_wellness_activity_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_wellness_history": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_wellness_summary": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_get_workout": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "workout": "object"
+      }
+    },
+    "garmin_list_activities": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean",
+        "source": "string"
+      }
+    },
+    "garmin_list_workouts": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "ok": "boolean",
+        "workouts": "array"
+      }
+    },
+    "garmin_movement_evidence": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "evidence": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_preview_workout": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "confirmation": "string",
+        "expiresAt": "number",
+        "ok": "boolean",
+        "status": "string",
+        "workout": "object"
+      }
+    },
+    "garmin_read_data": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_reconcile_movement": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "ok": "boolean",
+        "reconciliation": "object"
+      }
+    },
+    "garmin_require_write_access": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "keyConnected": "boolean",
+        "ok": "boolean",
+        "readConnected": "boolean",
+        "readSource": "string",
+        "sessionConnected": "boolean",
+        "writeAccessReason": "string",
+        "writeAuthorized": "boolean",
+        "writeConnected": "boolean"
+      }
+    },
+    "garmin_search_activities": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "data": "array",
+        "ok": "boolean"
+      }
+    },
+    "garmin_search_exercises": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "exercises": "array",
+        "nextOffset": "number",
+        "offset": "number",
+        "ok": "boolean",
+        "total": "number"
+      }
+    },
+    "garmin_send_feedback": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "ok": "boolean",
+        "status": "string"
+      }
+    },
+    "garmin_update_activity": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "activity": "object",
+        "ok": "boolean"
+      }
+    },
+    "garmin_upload_activity": {
+      "evidence": "reviewed_contract_not_live",
+      "fields": {
+        "outcome": "string",
+        "result": "null",
+        "status": "string"
+      }
+    },
+    "garmin_workout_capabilities": {
+      "evidence": "live_owner_context",
+      "fields": {
+        "example": "object",
+        "ok": "boolean",
+        "sports": "array",
+        "strength": "object"
+      }
+    }
+  }
+}
