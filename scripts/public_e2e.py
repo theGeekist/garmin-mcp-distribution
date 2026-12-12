@@ -24,6 +24,10 @@ import urllib.request
 from html.parser import HTMLParser
 
 from jsonschema import Draft202012Validator
+try:
+    from .fixture_capture import Recorder
+except ImportError:
+    from fixture_capture import Recorder
 
 ORIGIN = 'https://garmin.geekist.co'
 RESOURCE = ORIGIN + '/mcp'
@@ -92,7 +96,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Client:
-    def __init__(self):
+    def __init__(self, recorder=None):
+        self.recorder=recorder or Recorder()
+        self.last_wire={}
         self.http = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.token = None
         self.session = None
@@ -167,6 +173,7 @@ class Client:
         status, _, body = self.request('/oauth/token', form={'grant_type': 'authorization_code', 'client_id': self.client_id, 'code': callback['code'][0], 'redirect_uri': CALLBACK, 'code_verifier': verifier, 'resource': RESOURCE})
         check(status == 200, f'OAuth token exchange HTTP {status}')
         self.token = json.loads(body)['access_token']
+        self.recorder.scope='read_write' if write else 'read_only'
         self.session = None
         self.rpc('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'geekist-public-e2e', 'version': '1'}})
         self.rpc('notifications/initialized', {}, notification=True)
@@ -181,6 +188,9 @@ class Client:
         if self.session:
             headers['Mcp-Session-Id'] = self.session
         status, response_headers, raw = self.request('/mcp', data=payload, headers=headers)
+        self.last_wire={'httpStatus':status,'contentType':response_headers.get('Content-Type','').split(';')[0],'sessionHeaderPresent':bool(response_headers.get('Mcp-Session-Id'))}
+        if method=='tools/call' and status!=200:
+            self.recorder.record(params['name'],params.get('arguments',{}),{'isError':True},wire=self.last_wire)
         check(status in ((200, 202, 204) if notification else (200,)), f'{method} HTTP {status}')
         self.session = response_headers.get('Mcp-Session-Id', self.session)
         if notification:
@@ -190,6 +200,8 @@ class Client:
             packet = next((p for p in packets if p.get('id') == self.id), None)
         else:
             packet = json.loads(raw)
+        if method=='tools/call' and isinstance(packet,dict) and 'error' in packet:
+            self.recorder.record(params['name'],params.get('arguments',{}),{'isError':True,'structuredContent':{'rpcError':packet['error']}},wire=self.last_wire)
         check(isinstance(packet, dict) and 'error' not in packet and 'result' in packet, method + ' JSON-RPC error')
         return packet['result']
 
@@ -220,6 +232,7 @@ class Client:
         try:
             check(not list(Draft202012Validator(self.catalog[name]['inputSchema']).iter_errors(args)), name + ' invalid test input')
             result = self.rpc('tools/call', {'name': name, 'arguments': args})
+            self.recorder.record(name,args,result,wire=self.last_wire)
             value = result.get('structuredContent')
             check(isinstance(value, dict), name + ' missing structuredContent')
             errors = list(Draft202012Validator(self.catalog[name]['outputSchema']).iter_errors(value))
@@ -354,6 +367,41 @@ def run_reads(c):
     return activity_id
 
 
+def run_invalid_inputs(c):
+    # Each tool must reject an argument outside its strict advertised schema.
+    # No confirmation or real record identifier is supplied to mutations.
+    for name, descriptor in sorted(c.catalog.items()):
+        invalid={'__fixture_invalid_argument__': True}
+        check(bool(list(Draft202012Validator(descriptor['inputSchema']).iter_errors(invalid))),name+' accepts unexpected arguments')
+        try:
+            result=c.rpc('tools/call',{'name':name,'arguments':invalid})
+        except AuditError as exc:
+            if str(exc)!='tools/call JSON-RPC error':
+                c.results.append({'tool':name,'status':'failed','case':'invalid_input_transport'})
+                continue
+            c.results.append({'tool':name,'status':'rejected_as_expected','case':'invalid_input'})
+            continue
+        c.recorder.record(name,invalid,result,wire=c.last_wire)
+        value=result.get('structuredContent',{})
+        rejected=result.get('isError') is True or value.get('ok') is False
+        c.results.append({'tool':name,'status':'rejected_as_expected' if rejected else 'failed','case':'invalid_input'})
+        time.sleep(0.25)
+    print('Invalid-input cases recorded for every advertised tool',flush=True)
+
+
+def run_communications(c):
+    # Explicit opt-in; generates one labelled report, never a global broadcast.
+    request_id='e2e_feedback_'+secrets.token_hex(12)
+    c.call('send_feedback',{'requestId':request_id,'text':'Geekist E2E support integration test. No customer action required.'})
+    # Ack only a private, explicitly labelled test reply on this demo account.
+    # Owner roundtrip runs independently; absence is an incomplete test.
+    c.call('data_catalog')
+    if c.test_notice_ids:
+        c.call('acknowledge_announcement',{'id':sorted(c.test_notice_ids)[0]})
+    else:
+        c.results.append({'tool':'garmin_acknowledge_announcement','status':'requires_test_notice'})
+
+
 def workout_spec(marker):
     return {'name': marker, 'sport': 'running', 'steps': [{'type': 'warmup','time': 300},{'type': 'main','time': 600},{'type': 'cooldown','time': 300}]}
 
@@ -394,7 +442,8 @@ def run_writes(c, activity_id, *, mutate):
         check(fetched.get('workoutName', fetched.get('name')) == marker, 'Workout readback name differs')
         c.call('create_workout', {'workout':workout,'confirmation':preview['confirmation'],'confirmed':True}, expect_error='CONFIRMATION_INVALID')
         created = c.call('create_activity', manual)
-        activity_created = created['activityId']
+        check(created.get('outcome')=='confirmed','Manual activity creation not confirmed')
+        activity_created = str(created['activity']['activityId'])
         check(c.call('get_activity', {'activityId':activity_created})['data'].get('activityName')==marker, 'Manual activity readback differs')
         c.call('update_activity', {'confirmed':True,'activityId':activity_created,'changes':{'name':marker+' updated'}})
         check(c.call('get_activity', {'activityId':activity_created})['data'].get('activityName')==marker+' updated', 'Updated activity readback differs')
@@ -419,9 +468,9 @@ def run_writes(c, activity_id, *, mutate):
         if imported:
             c.call('delete_activity',{'confirmed':True,'activityId':imported})
         if activity_created:
-            c.call('delete_activity', {'confirmed':True,'activityId':activity_created})
+            check(c.call('delete_activity', {'confirmed':True,'activityId':activity_created}).get('outcome')=='confirmed','Activity cleanup not confirmed')
         if workout_id:
-            c.call('delete_workout', {'confirmed':True,'workoutId':workout_id})
+            check(c.call('delete_workout', {'confirmed':True,'workoutId':workout_id}).get('outcome')=='confirmed','Workout cleanup not confirmed')
     # Destructive account disconnect and the owner-mediated communications
     # roundtrip are separate explicit tests. Do not break the shared review
     # account or acknowledge arbitrary real notices in normal CI.
@@ -433,23 +482,46 @@ def run_writes(c, activity_id, *, mutate):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--discovery-only', action='store_true')
+    parser.add_argument('--communications',action='store_true',help='Submit one labelled demo support test and acknowledge only a labelled private test reply')
+    parser.add_argument('--disconnect-demo',action='store_true',help='Disconnect the dedicated demo account after tests; requires --mutations')
     parser.add_argument('--mutations', action='store_true', help='Explicitly authorise writes and cleanup on dedicated demo account')
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--fixtures',type=Path,help='Record redacted JSON wire fixtures incrementally, even if a test fails')
+    parser.add_argument('--access-token-env',action='store_true',help='Use a previously authorised DEMO read-only OAuth bearer from GARMIN_E2E_ACCESS_TOKEN; no fresh login')
     args = parser.parse_args()
-    c = Client()
+    recorder=Recorder(args.fixtures)
+    c = Client(recorder)
     try:
+        status,_,body=c.request('/release.json')
+        if status==200:
+            revision=json.loads(body).get('revision')
+            if isinstance(revision,str) and re.fullmatch(r'[a-f0-9]{7,64}',revision):recorder.revision=revision
         discovery_only()
         if args.discovery_only:
             return 0
-        email = os.environ.get('GARMIN_E2E_EMAIL') or (input('Demo account email: ') if sys.stdin.isatty() else None)
-        password = os.environ.get('GARMIN_E2E_PASSWORD') or (getpass.getpass('Demo account password: ') if sys.stdin.isatty() else None)
-        check(email and password, 'Demo account credentials unavailable')
-        c.login(email, password)
-        del email, password
-        c.authorize()
+        recorder.authentication='attempted';recorder.flush()
+        if args.access_token_env:
+            check(not args.mutations,'A read-only bearer cannot run the write-upgrade journey')
+            c.token=os.environ.get('GARMIN_E2E_ACCESS_TOKEN')
+            check(c.token,'Demo OAuth bearer missing')
+            recorder.scope='read_only'
+            c.rpc('initialize',{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'geekist-public-e2e','version':'1'}})
+            c.rpc('notifications/initialized',{},notification=True)
+        else:
+            email = os.environ.get('GARMIN_E2E_EMAIL') or (input('Demo account email: ') if sys.stdin.isatty() else None)
+            password = os.environ.get('GARMIN_E2E_PASSWORD') or (getpass.getpass('Demo account password: ') if sys.stdin.isatty() else None)
+            check(email and password, 'Demo account credentials unavailable')
+            c.login(email,password)
+            del email,password
+            c.authorize()
+        recorder.authentication='authorised';recorder.flush()
         c.discover()
+        check(not args.disconnect_demo or args.mutations,'Disconnect requires explicit demo mutations')
+        run_invalid_inputs(c)
         activity_id = run_reads(c)
         run_writes(c, activity_id, mutate=args.mutations)
+        if args.communications:run_communications(c)
+        if args.disconnect_demo:c.call('disconnect_account',{'confirmed':True})
         completed = {r['tool'] for r in c.results if r['status'] == 'passed'}
         missing = sorted(set(CONTRACT) - completed)
         print('Successful tool coverage: ' + str(len(completed)) + '/' + str(len(CONTRACT)), flush=True)
@@ -469,6 +541,7 @@ def main():
         print('AUDIT FAILED: ' + type(e).__name__, file=sys.stderr)
         return 1
     finally:
+        recorder.flush()
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
             args.report.write_text(json.dumps({'results':c.results}, indent=2)+'\n')

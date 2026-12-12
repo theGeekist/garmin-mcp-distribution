@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/public_e2e.py'
+      - 'scripts/fixture_capture.py'
+      - 'tests/test_fixture_capture.py'
       - 'tests/fixtures/public-mcp-contract.json'
       - '.github/workflows/public-integration.yml'
   push:
@@ -15,6 +17,14 @@ on:
         default: true
       mutations:
         description: Allow creation and cleanup of demo-account test records
+        type: boolean
+        default: false
+      communications:
+        description: Submit a labelled demo feedback test
+        type: boolean
+        default: false
+      disconnect_demo:
+        description: Disconnect the demo account after testing (requires mutations)
         type: boolean
         default: false
 permissions:
@@ -52,14 +62,20 @@ jobs:
           GARMIN_E2E_EMAIL: ${{ secrets.GARMIN_E2E_EMAIL }}
           GARMIN_E2E_PASSWORD: ${{ secrets.GARMIN_E2E_PASSWORD }}
           RUN_MUTATIONS: ${{ inputs.mutations }}
+          RUN_COMMUNICATIONS: ${{ inputs.communications }}
+          DISCONNECT_DEMO: ${{ inputs.disconnect_demo }}
         run: |
           args=()
           if [ "$RUN_MUTATIONS" = true ]; then args+=(--mutations); fi
-          python scripts/public_e2e.py "${args[@]}" --report "$RUNNER_TEMP/public-e2e-results.json"
+          if [ "$RUN_COMMUNICATIONS" = true ]; then args+=(--communications); fi
+          if [ "$DISCONNECT_DEMO" = true ]; then args+=(--disconnect-demo); fi
+          python scripts/public_e2e.py "${args[@]}" --report "$RUNNER_TEMP/public-e2e-results.json" --fixtures "$RUNNER_TEMP/public-mcp-wire-fixtures.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: public-e2e-structural-results
-          path: ${{ runner.temp }}/public-e2e-results.json
+          path: |
+            ${{ runner.temp }}/public-e2e-results.json
+            ${{ runner.temp }}/public-mcp-wire-fixtures.json
           if-no-files-found: ignore
           retention-days: 7
