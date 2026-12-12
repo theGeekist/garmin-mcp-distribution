@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "garmin-mcp",
-  "version": "0.3.14",
+  "version": "0.4.0",
   "description": "Explore your Garmin activities, running progress, daily health metrics and saved workouts with an AI assistant. Compare trends, preview structured training sessions, and make supported changes with your confirmation. Garmin by geekist.co is independently developed and operated by Geekist and is not affiliated with or endorsed by Garmin.",
   "author": {
     "name": "Geekist",
@@ -85,7 +85,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Removes cycle-record tools and endpoints from public access while retaining internal implementation."
+        "release_notes": "Adds strength workout planning, exercise discovery, movement evidence and reconciliation, and a dedicated write-permission check. Improves Garmin response times, connection diagnostics and multilingual support. Saving still requires appropriate permissions and explicit confirmation."
       }
     }
   }

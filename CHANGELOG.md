@@ -2,6 +2,10 @@
 
 Changes here describe the public client packages. Server changes are available only when deployed to the hosted service.
 
+## 0.4.0
+
+- Adds strength workout planning, exercise discovery, movement evidence and reconciliation, and a dedicated write-permission check. Improves Garmin response times, connection diagnostics and multilingual support. Saving still requires appropriate permissions and explicit confirmation.
+
 ## 0.3.14
 
 - Removes cycle-record tools and endpoints from public access while retaining internal implementation.
