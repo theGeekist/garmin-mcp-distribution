@@ -2,6 +2,10 @@
 
 Changes here describe the public client packages. Server changes are available only when deployed to the hosted service.
 
+## 0.5.0
+
+- More reliable Garmin activity downloads and clearer recovery guidance. Open private replies and service messages in your assistant, send approved feedback, and find human support. Includes focused skills for data review, training, communications and troubleshooting.
+
 ## 0.4.1
 
 - Clarifies the write-permission request as a non-destructive authorisation workflow, separate from read-only status checks and Garmin record changes. Retains explicit consent and confirmation for every Garmin mutation. Includes release-contract and test-suite improvements.

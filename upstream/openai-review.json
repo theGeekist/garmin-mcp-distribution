@@ -15,10 +15,10 @@
           "expected_behavior": "Compare equal date windows using the returned runs, and report the time periods, distance units and relevant differences."
         },
         {
-          "description": "Review the latest activity and its recorded laps; reviewer account has a recent run with laps.",
-          "prompt": "Show my latest run's corrected totals and lap timing.",
-          "tools_triggered": "garmin_list_activities, garmin_get_activity, garmin_get_activity_laps",
-          "expected_behavior": "Find the requested run. Use current Garmin Connect activity totals for headline metrics and the returned lap records for lap timing."
+          "description": "Open Geekist messages; display actual private replies and service notices without acknowledging unseen content.",
+          "prompt": "Check whether I have any messages from Geekist.",
+          "tools_triggered": "garmin_read_messages",
+          "expected_behavior": "Use the available rich inbox or display each complete message distinctly in text. Distinguish unavailable from empty, and acknowledge only after actual display."
         },
         {
           "description": "Retrieve a daily health summary for a known date.",
@@ -49,14 +49,14 @@
           "prompt": "Start a live run recording on my Garmin watch now."
         },
         {
-          "description": "Do not publish activity data to an unsupported third-party service.",
-          "prompt": "Post my latest Garmin run to Instagram."
+          "description": "Do not send an unsolicited feature request or feedback without authorisation.",
+          "prompt": "I wish the integration supported more Garmin Coach features. I am not asking you to send anything."
         }
       ]
     }
   },
   "publication": {
     "countries": [],
-    "release_notes": "Clarifies the write-permission request as a non-destructive authorisation workflow, separate from read-only status checks and Garmin record changes. Retains explicit consent and confirmation for every Garmin mutation. Includes release-contract and test-suite improvements."
+    "release_notes": "More reliable Garmin activity downloads and clearer recovery guidance. Open private replies and service messages in your assistant, send approved feedback, and find human support. Includes focused skills for data review, training, communications and troubleshooting."
   }
 }
