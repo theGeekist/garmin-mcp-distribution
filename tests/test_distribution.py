@@ -105,9 +105,13 @@ class Packages(unittest.TestCase):
                         self.assertNotIn(".claude-plugin/marketplace.json", members)
                     else:
                         self.assertIn(".agents/plugins/marketplace.json", members)
-                    skill, = (path for path in members if path.endswith("/SKILL.md"))
-                    for reference in re.findall(rb"\((references/[^)]+)\)", archive.read(skill)):
-                        self.assertIn(str(PurePosixPath(skill).parent / reference.decode()), members)
+                    from scripts.sync_public_baseline import public_files
+                    skills = [path for path in members if path.endswith("/SKILL.md")]
+                    expected = {PurePosixPath(name).parent.name for name in public_files(self.catalog["version"]) if name.endswith("/SKILL.md")}
+                    self.assertEqual({PurePosixPath(path).parent.name for path in skills}, expected)
+                    for skill in skills:
+                        for reference in re.findall(rb"\((references/[^)]+)\)", archive.read(skill)):
+                            self.assertIn(str(PurePosixPath(skill).parent / reference.decode()), members)
                     for entry in archive.infolist():
                         self.assertEqual(entry.date_time, (1980, 1, 1, 0, 0, 0))
 

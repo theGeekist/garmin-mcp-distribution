@@ -82,7 +82,7 @@ jobs:
           python scripts/release_notes.py CHANGELOG.md "$BASELINE_VERSION" > /dev/null
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add catalogue/garmin.json server.json CHANGELOG.md skills/garmin-review providers/gemini/GEMINI.md upstream README.md docs/clients/README.md dist
+          git add catalogue/garmin.json server.json CHANGELOG.md skills providers/gemini/GEMINI.md upstream README.md docs/clients/README.md dist
           if ! git diff --cached --quiet; then
             git commit -m "Build public Garmin distribution $BASELINE_VERSION"
             git push origin HEAD:main
