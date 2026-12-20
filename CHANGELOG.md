@@ -2,6 +2,10 @@
 
 Changes here describe the public client packages. Server changes are available only when deployed to the hosted service.
 
+## 0.5.1
+
+- Optimised the plugin logo to meet the current directory image requirements. Retains the four 0.5.0 customer-facing skills and the existing Garmin MCP connection.
+
 ## 0.5.0
 
 - More reliable Garmin activity downloads and clearer recovery guidance. Open private replies and service messages in your assistant, send approved feedback, and find human support. Includes focused skills for data review, training, communications and troubleshooting.

@@ -185,5 +185,16 @@ class Packages(unittest.TestCase):
                 width = int.from_bytes(image[16:20], "big")
                 height = int.from_bytes(image[20:24], "big")
                 self.assertEqual(width, height)
-                self.assertTrue(48 <= width <= 4096)
-                self.assertLessEqual(len(image), 5 * 1024 * 1024)
+                self.assertTrue(48 <= width <= 1024)
+                self.assertLessEqual(len(image), 1024 * 1024)
+
+
+class PluginLogoLimits(unittest.TestCase):
+    def test_rejects_excessive_image_dimensions_and_file_size(self):
+        logo = (distribution.ROOT / "assets/garmin-mcp-product-logo.png").read_bytes()
+        distribution.validate_plugin_logo(logo)
+        oversized = logo[:16] + (1025).to_bytes(4, "big") * 2 + logo[24:]
+        with self.assertRaises(ValueError):
+            distribution.validate_plugin_logo(oversized)
+        with self.assertRaises(ValueError):
+            distribution.validate_plugin_logo(logo + bytes(1024 * 1024 + 1 - len(logo)))
