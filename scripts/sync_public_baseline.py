@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import the seven reviewed public baseline files for provider packaging."""
+"""Import the reviewed public baseline files for provider packaging."""
 import argparse
 from hashlib import sha256
 import json
@@ -8,14 +8,32 @@ import re
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = (
+LEGACY_FILES = (
     'skills/garmin-review/SKILL.md',
     'skills/garmin-review/references/reading.md',
     'skills/garmin-review/references/changes.md',
     'skills/garmin-review/references/service-messages.md',
     'providers/gemini/GEMINI.md',
 )
-EXPECTED = frozenset((*FILES, 'distribution.json', 'openai-review.json'))
+FILES = (
+    'skills/garmin-review/SKILL.md',
+    'skills/garmin-review/references/reading.md',
+    'skills/garmin-training/SKILL.md',
+    'skills/garmin-training/references/changes.md',
+    'skills/garmin-communications/SKILL.md',
+    'skills/garmin-communications/references/service-messages.md',
+    'skills/garmin-support/SKILL.md',
+    'providers/gemini/GEMINI.md',
+)
+VERSION_PATTERN = r'(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}'
+PRIVATE_GUIDANCE = re.compile(rb'owner_|ownerNotices|owner inbox|owner workflows|owner-notice|BEGIN (?:RSA |OPENSSH )?PRIVATE KEY', re.I)
+
+
+def public_files(version):
+    if not isinstance(version, str) or not re.fullmatch(VERSION_PATTERN, version):
+        raise ValueError('Invalid public package version')
+    return FILES if tuple(map(int, version.split('.'))) >= (0, 5, 0) else LEGACY_FILES
+
 KEYS = frozenset(('id', 'version', 'description', 'displayName', 'shortDescription',
                   'publisher', 'publisherWebsite', 'dataProvider', 'category', 'candidatePrompts', 'mcpEndpoint',
                   'websiteURL', 'supportURL', 'whatsappURL', 'supportEmail', 'privacyPolicyURL', 'termsOfServiceURL'))
@@ -29,13 +47,18 @@ def sync(archive, digest, target=ROOT):
         raise ValueError('Baseline digest mismatch')
     with ZipFile(archive) as z:
         names = z.namelist()
-        if len(names) != len(EXPECTED) or set(names) != EXPECTED:
-            raise ValueError('Baseline must contain exactly the seven public inputs')
+        if len(names) != len(set(names)) or 'distribution.json' not in names:
+            raise ValueError('Duplicate members or missing public metadata')
         if any(info.file_size > 128 * 1024 for info in z.infolist()):
             raise ValueError('Baseline member exceeds size limit')
-        payload = {name: z.read(name) for name in EXPECTED}
+        metadata = json.loads(z.read('distribution.json'))
+        files = public_files(metadata.get('version'))
+        expected = frozenset((*files, 'distribution.json', 'openai-review.json'))
+        if set(names) != expected:
+            raise ValueError('Baseline must contain exactly the allowlisted public inputs for its version')
+        payload = {name: z.read(name) for name in expected}
     for name, content in payload.items():
-        if re.search(rb'owner_|ownerNotices|owner inbox|owner workflows|owner-notice', content, re.I):
+        if PRIVATE_GUIDANCE.search(content):
             raise ValueError(f'Private owner guidance in {name}')
     metadata = json.loads(payload['distribution.json'])
     review = json.loads(payload['openai-review.json'])
@@ -76,7 +99,11 @@ def sync(archive, digest, target=ROOT):
     changelog_path.write_text(changelog)
     catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n')
     registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + '\n')
-    for name in FILES:
+    # Remove only the retired, formerly allowlisted references when moving to
+    # the specialised skill layout. Never remove arbitrary project files.
+    for name in set(LEGACY_FILES) - set(files):
+        (target / name).unlink(missing_ok=True)
+    for name in files:
         dest = target / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(payload[name])

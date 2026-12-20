@@ -11,6 +11,11 @@ import sys
 from urllib.parse import urlsplit
 from zipfile import ZipFile, ZipInfo
 
+if __package__:
+    from .sync_public_baseline import public_files, PRIVATE_GUIDANCE
+else:
+    from sync_public_baseline import public_files, PRIVATE_GUIDANCE
+
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_BASE = "https://agent-plugins.org/schemas/1.0.0/"
 SCHEMAS = ROOT / "schemas/agent-plugins-1.0.0"
@@ -79,7 +84,7 @@ def output_files(catalog):
         "client's authentication flow. The server exposes the tools available to your "
         "account; review a tool's effect and confirm any requested Garmin change in "
         "your client before it is made.\n\n"
-        "The included Garmin Review skill guides activity, trend, workout and supported "
+        "The included Garmin skills guide activity, trend, workout and supported "
         "change requests. Tool availability and client compatibility can vary. For "
         "setup guidance, see the package distribution README.\n"
     )
@@ -196,11 +201,17 @@ def output_files(catalog):
             package_readme
         ).encode(),
     }
-    for path in sorted(skill_root.rglob("*.md")):
-        if path.is_symlink():
-            raise ValueError(f"Symlink in skill source: {path}")
-        content = path.read_bytes()
-        relative = path.relative_to(ROOT)
+    allowed_skills = {Path(name) for name in public_files(catalog["version"]) if name.startswith("skills/")}
+    entries = list(skill_root.rglob("*"))
+    if any(path.is_symlink() for path in entries):
+        raise ValueError("Symlink in public skill source")
+    actual_skills = {path.relative_to(ROOT) for path in entries if path.is_file()}
+    if actual_skills != allowed_skills:
+        raise ValueError("Unexpected public skill inventory")
+    for relative in sorted(allowed_skills):
+        content = (ROOT / relative).read_bytes()
+        if PRIVATE_GUIDANCE.search(content):
+            raise ValueError(f"Private guidance in public skill: {relative}")
         for folder in (openai, claude_plugin, gemini, agy):
             files[folder / relative] = content
     gemini_manifest = {"name": plugin_name, "version": catalog["version"], "description": description, "contextFileName": "GEMINI.md"}
