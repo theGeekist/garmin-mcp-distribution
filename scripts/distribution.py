@@ -84,8 +84,10 @@ def output_files(catalog):
         "client's authentication flow. The server exposes the tools available to your "
         "account; review a tool's effect and confirm any requested Garmin change in "
         "your client before it is made.\n\n"
-        "The included Garmin skills guide activity, trend, workout and supported "
-        "change requests. Tool availability and client compatibility can vary. For "
+        + ("The included Garmin Review skill guides activity, trend, workout and supported change requests. "
+           if len(public_files(catalog["version"])) == 5 else
+           "The included Garmin skills guide data review, training, communications and support. ")
+        + "Tool availability and client compatibility can vary. For "
         "setup guidance, see the package distribution README.\n"
     )
     shared = {
