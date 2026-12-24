@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "garmin-mcp",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Explore your Garmin activities, running progress, daily health metrics and saved workouts with an AI assistant. Compare trends, preview structured training sessions, and make supported changes with your confirmation. Garmin by geekist.co is independently developed and operated by Geekist and is not affiliated with or endorsed by Garmin.",
   "author": {
     "name": "Geekist",
@@ -85,7 +85,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "More reliable Garmin activity downloads and clearer recovery guidance. Open private replies and service messages in your assistant, send approved feedback, and find human support. Includes focused skills for data review, training, communications and troubleshooting."
+        "release_notes": "Optimised the plugin logo to meet the current directory image requirements. Retains the four 0.5.0 customer-facing skills and the existing Garmin MCP connection."
       }
     }
   }

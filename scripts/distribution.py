@@ -61,6 +61,15 @@ def inputs():
     return catalog
 
 
+def validate_plugin_logo(data):
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Plugin logo must be a valid PNG")
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    if not 256 <= width == height <= 1024 or len(data) > 1024 * 1024:
+        raise ValueError("Plugin logo must be square, 256–1024 pixels and at most 1 MiB")
+
+
 def output_files(catalog):
     endpoint = None
     release = catalog["release"]["productionMcp"]
@@ -98,6 +107,7 @@ def output_files(catalog):
     }
     logo = Path("assets/garmin-mcp-product-logo.png")
     logo_data = (ROOT / logo).read_bytes()
+    validate_plugin_logo(logo_data)
     license_text = (ROOT / "LICENSE").read_bytes()
     openai_manifest = {
         "$schema": SCHEMA_BASE + "plugin.schema.json",
